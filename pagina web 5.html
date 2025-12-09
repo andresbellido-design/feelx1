@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FeelX – Bienestar Emocional (Demo 100 % funcional)</title>
+<meta name="description" content="FeelX Pro: auth, chat, estados, journal, música, minijuegos, metas, personalización y más."/>
+<style>
+  :root{
+    --bg-1:#f7fbff; --bg-2:#fff7fb; --card:#ffffff; --muted:#6b7280; --text:#0f172a;
+    --accentA:#7b5cff; --accentB:#ff6f61; --accentC:#00c2ff; --accentD:#ffd166;
+    --radius:14px; --glass:rgba(255,255,255,.7); --shadow:0 10px 30px rgba(12,18,30,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));color:var(--text);-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block} button{cursor:pointer}
+  .app{max-width:1200px;margin:18px auto;padding:16px;display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(90deg,var(--accentA),var(--accentB),var(--accentC));color:white;box-shadow:var(--shadow)}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ffd2d8,#9ca0ff);display:grid;place-items:center;font-weight:800;color:#111}
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:white;border:0;font-weight:600}
+  nav.sidebar{background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--shadow);min-height:640px}
+  nav .nav-item{padding:10px;border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);margin-bottom:6px}
+  nav .nav-item:hover{background:linear-gradient(90deg,rgba(123,92,255,.04),rgba(255,111,97,.03))}
+  nav .nav-item.active{background:linear-gradient(90deg,rgba(123,92,255,.12),rgba(255,111,97,.06))}
+  .muted{color:var(--muted);font-size:13px}
+  main.panel{min-height:640px}
+  .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 8px 20px rgba(12,18,30,.04);margin-bottom:14px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:240px}
+  h2{margin:0 0 8px 0}
+  .small{font-size:13px;color:var(--muted)}
+  .btn-primary{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accentA),var(--accentB));color:white;font-weight:700}
+  .btn-ghost{padding:8px 10px;border-radius:10px;border:1px solid rgba(12,18,30,.06);background:transparent}
+  input,textarea,select{padding:10px;border-radius:10px;border:1px solid rgba(12,18,30,.06);width:100%;outline:none}
+  .kbd{font-family:monospace;background:#f3f4f6;padding:4px 8px;border-radius:6px}
+  .chat-box{height:360px;overflow:auto;padding:12px;border-radius:10px;border:1px solid rgba(12,18,30,.04);background:linear-gradient(180deg,#fff,#fbfdff)}
+  .msg{margin:8px 0;display:flex;gap:8px}
+  .msg.me{justify-content:flex-end}
+  .bubble{padding:10px 12px;border-radius:12px;max-width:70%;background:#f3f4f6}
+  .bubble.ai{background:linear-gradient(90deg,rgba(123,92,255,.08),rgba(255,111,97,.06))}
+  canvas{width:100%;height:140px;border-radius:8px;background:#fff;border:1px solid rgba(12,18,30,.03);display:block}
+  .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .mini-card{padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 6px 18px rgba(8,8,20,.04);text-align:center}
+  .avatars{display:flex;gap:8px;flex-wrap:wrap}
+  .avatar{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;cursor:pointer;border:2px solid transparent}
+  .avatar.active{box-shadow:0 8px 20px rgba(123,92,255,.12);transform:translateY(-4px);border-color:rgba(0,0,0,.06)}
+  .theme-swatch{width:36px;height:28px;border-radius:8px;cursor:pointer;border:2px solid rgba(0,0,0,.04)}
+  @media (max-width:980px){.app{grid-template-columns:1fr;padding:10px}.sidebar{order:2}.top-actions{display:none}}
+  body.dark{background:linear-gradient(180deg,#0f172a,#071124);color:#e6eef8}
+  body.dark .card{background:linear-gradient(180deg,#0b1220,#071124);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  body.dark input,body.dark textarea,body.dark select{background:#081122;color:#dfe9fb;border:1px solid rgba(255,255,255,.04)}
+  body.dark .chat-box{background:linear-gradient(180deg,#071124,#081526)}
+  body.dark .bubble{background:rgba(255,255,255,.04)}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="FeelX Demo">
+  <header class="top" role="banner">
+    <div class="brand">
+      <div class="logo">FX</div>
+      <div>
+        <div style="font-weight:800;font-size:18px">FeelX – Plataforma de Bienestar</div>
+        <div class="small">Diseñado para acompañar y mejorar tu bienestar emocional</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="small muted">Usuario: <strong id="uiAlias">Invitado</strong></div>
+      <button class="pill" id="btnProfile">Perfil</button>
+      <button class="pill" id="darkToggle">🌓</button>
+    </div>
+  </header>
+
+  <nav class="sidebar">
+    <div class="nav-item active" data-panel="dashboard" onclick="openPanel('dashboard',this)">🏠 Dashboard</div>
+    <div class="nav-item" data-panel="chat"   onclick="openPanel('chat',this)">💬 Chat avanzado</div>
+    <div class="nav-item" data-panel="mood"   onclick="openPanel('mood',this)">📈 Estado emocional</div>
+    <div class="nav-item" data-panel="journal"onclick="openPanel('journal',this)">📓 Journal</div>
+    <div class="nav-item" data-panel="music"  onclick="openPanel('music',this)">🎵 Música</div>
+    <div class="nav-item" data-panel="games"  onclick="openPanel('games',this)">🕹️ Minijuegos</div>
+    <div class="nav-item" data-panel="goals"  onclick="openPanel('goals',this)">🎯 Metas & Retos</div>
+    <div class="nav-item" data-panel="customize" onclick="openPanel('customize',this)">🎨 Personalización</div>
+    <div class="nav-item" data-panel="settings"  onclick="openPanel('settings',this)">⚙️ Ajustes</div>
+
+    <div style="height:1px;margin:12px 0;background:rgba(12,18,30,.06)"></div>
+    <div class="small">Accesos rápidos</div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="openPanel('chat')">Hablar</button>
+      <button class="btn-primary" onclick="startBreathing(60)">Respirar</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="small">Export / Import</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-ghost" onclick="exportData()">Exportar</button>
+        <button class="btn-ghost" onclick="importData()">Importar</button>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="small">Sesión</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-ghost" id="btnLogin">Iniciar / Registrar</button>
+        <button class="btn-ghost" id="btnLogout" style="display:none">Cerrar sesión</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="panel">
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><h2>Dashboard</h2><div class="small">Resumen rápido de tu día</div></div>
+        <div class="small muted" id="nowTime"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="col card">
+          <h3 style="margin-top:0">Estado emocional</h3>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:28px" id="dashMood">—</div>
+            <div style="flex:1">
+              <div class="small">Últimos registros</div>
+              <canvas id="chartMood"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col card">
+          <h3 style="margin-top:0">Reproductor</h3>
+          <div class="small">Playlist personal</div>
+          <div id="dashTrack" class="muted" style="margin-top:8px">No hay reproducción</div>
+          <audio id="dashPlayer" controls style="width:100%;margin-top:8px"></audio>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="quickUrl" placeholder="Pegar URL MP3…" style="flex:1"/>
+            <button onclick="addQuickTrack()">Añadir</button>
+          </div>
+        </div>
+        <div class="col card">
+          <h3 style="margin-top:0">Reto diario</h3>
+          <div id="dailyChallenge" style="min-height:60px"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button onclick="completeChallenge()">Completar</button>
+            <button onclick="newChallenge()">Nuevo reto</button>
+          </div>
+          <div style="margin-top:12px"><strong>Log:</strong><div id="challengeLog" class="muted" style="max-height:120px;overflow:auto"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="chat" class="card hidden">
+      <h2>Chat avanzado (IA)</h2>
+      <div class="small">Modo:
+        <select id="chatPersona">
+          <option>Compañero</option><option>Coach</option><option>Guía de calma</option><option>Mentor</option><option>Psicoeducación</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <div style="flex:1;display:flex;flex-direction:column">
+          <div class="chat-box" id="chatBox"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="chatInput" placeholder="Escribe cómo te sientes…"/>
+            <button class="btn-primary" onclick="sendChat()">Enviar</button>
+          </div>
+          <div class="small muted" style="margin-top:8px">Consejo: prueba “estres”, “triste” o “feliz”.</div>
+        </div>
+        <div style="width:260px">
+          <div class="card">
+            <h4 style="margin:0">Integración API</h4>
+            <div class="small muted" style="margin-top:8px">Demo offline. Conecta OpenAI para real.</div>
+            <div style="margin-top:8px"><button onclick="showApiHelp()">Cómo integrar</button></div>
+            <div style="margin-top:12px"><strong>Contexto actual</strong><div id="chatContext" class="muted" style="margin-top:6px">Ninguno</div></div>
+            <div style="margin-top:12px"><button onclick="clearChat()">Borrar chat</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOOD -->
+    <section id="mood" class="card hidden">
+      <h2>Control de estado emocional</h2>
+      <div class="small">Registra y observa tu estado.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button onclick="addMood('😄 Feliz')">😄 Feliz</button>
+        <button onclick="addMood('🙂 Bien')">🙂 Bien</button>
+        <button onclick="addMood('😐 Neutral')">😐 Neutral</button>
+        <button onclick="addMood('😔 Triste')">😔 Triste</button>
+        <button onclick="addMood('😟 Ansioso')">😟 Ansioso</button>
+        <button onclick="addMood('😡 Enojado')">😡 Enojado</button>
+      </div>
+      <div style="margin-top:12px">
+        <h4>Historial</h4>
+        <div id="moodList" style="max-height:220px;overflow:auto"></div>
+      </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section id="journal" class="card hidden">
+      <h2>Journal</h2>
+      <div class="small">Escribe pensamientos, guarda y exporta entradas.</div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <div style="flex:1">
+          <input id="journalTitle" placeholder="Título (opcional)"/>
+          <div style="margin-top:8px" class="card">
+            <div id="journalEditor" contenteditable="true" style="min-height:140px;padding:8px;border-radius:8px">Escribe aquí…</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button onclick="saveJournal()">Guardar</button>
+            <button onclick="clearJournalEditor()">Limpiar</button>
+          </div>
+        </div>
+        <div style="width:320px">
+          <h4>Entradas</h4>
+          <div id="journalList" style="max-height:420px;overflow:auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MUSIC -->
+    <section id="music" class="card hidden">
+      <h2>Música</h2>
+      <div class="small">Playlist y reproductor. URLs MP3 o demo.</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="musicInput" placeholder="URL MP3…"/>
+        <button class="btn-primary" onclick="addMusic()">Añadir</button>
+      </div>
+      <div id="musicList" style="margin-top:10px"></div>
+      <audio id="player" controls style="width:100%;margin-top:12px"></audio>
+    </section>
+
+    <!-- GAMES -->
+    <section id="games" class="card hidden">
+      <h2>Minijuegos</h2>
+      <div class="small">Ejercicios y juegos para despejar la mente.</div>
+      <div class="game-grid" style="margin-top:12px">
+        <div class="mini-card">
+          <h4>Respiración guiada</h4>
+          <p class="small muted">Sigue la animación 60 s</p>
+          <button onclick="startBreathing(60)">Iniciar 60 s</button>
+          <div id="breathAnim" style="height:80px;margin-top:8px"></div>
+        </div>
+        <div class="mini-card">
+          <h4>Memory</h4>
+          <div id="memoryArea"></div>
+          <button onclick="initMemory()">Reiniciar</button>
+        </div>
+        <div class="mini-card">
+          <h4>Reaction</h4>
+          <p class="small muted">Pulsa cuando cambie el color</p>
+          <div id="reactionArea" style="height:60px;margin-top:8px"></div>
+          <button onclick="startReaction()">Jugar</button>
+          <div id="reactionScore" class="muted" style="margin-top:8px"></div>
+        </div>
+        <div class="mini-card">
+          <h4>Micro-Quiz</h4>
+          <div id="quizArea"></div>
+          <button onclick="startQuiz()">Empezar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOALS -->
+    <section id="goals" class="card hidden">
+      <h2>Metas & Retos</h2>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="goalInput" placeholder="Nueva meta (ej. Meditar 5 min)"/>
+        <button onclick="addGoal()">Agregar</button>
+      </div>
+      <div id="goalsList" style="margin-top:10px"></div>
+    </section>
+
+    <!-- CUSTOMIZE -->
+    <section id="customize" class="card hidden">
+      <h2>Personalización</h2>
+      <div class="small">Elige avatar, tema, acentos y preferencias.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+        <div style="flex:1;min-width:220px">
+          <h4>Avatar</h4>
+          <div class="avatars" id="avatarList"></div>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <h4>Tema</h4>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="theme-swatch" style="background:linear-gradient(90deg,var(--accentA),var(--accentB))" onclick="setTheme('vibrant')"></div>
+            <div class="theme-swatch" style="background:linear-gradient(90deg,#ffd166,#ff6f61)" onclick="setTheme('sun')"></div>
+            <div class="theme-swatch" style="background:linear-gradient(90deg,#00c2ff,#7b5cff)" onclick="setTheme('ocean')"></div>
+            <div class="theme-swatch" style="background:linear-gradient(90deg,#a1ffce,#faffd1)" onclick="setTheme('mint')"></div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <h4>Intereses rápidos</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="prefList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="card hidden">
+      <h2>Ajustes</h2>
+      <div class="small">Privacidad, export/import y modo oscuro.</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="toggleDark()">Alternar modo oscuro</button>
+        <button onclick="clearAll()">Borrar datos (demo)</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL LOGIN -->
+<div id="modalOverlay" style="display:none;position:fixed;inset:0;background:rgba(8,8,20,.5);place-items:center;padding:18px;z-index:999">
+  <div style="max-width:520px;width:100%;background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)">
+    <h3 id="modalTitle">Iniciar sesión</h3>
+    <div>
+      <input id="authAlias" placeholder="Alias (usuario)"/>
+      <input id="authPass" type="password" placeholder="Contraseña" style="margin-top:8px"/>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="login()">Iniciar sesión</button>
+        <button onclick="register()">Crear cuenta</button>
+        <button onclick="closeModal()">Cancelar</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">Datos locales (demo). En producción usa backend.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   ESTADO GLOBAL (localStorage)
+   ========================================================== */
+const DB={
+  users:JSON.parse(localStorage.getItem('fx_users')||'{}'),
+  session:localStorage.getItem('fx_session')||null,
+  moods:JSON.parse(localStorage.getItem('fx_moods')||'[]'),
+  journals:JSON.parse(localStorage.getItem('fx_journals')||'[]'),
+  music:JSON.parse(localStorage.getItem('fx_music')||'[]'),
+  goals:JSON.parse(localStorage.getItem('fx_goals')||'[]'),
+  challenges:JSON.parse(localStorage.getItem('fx_challenges')||'[]'),
+  prefs:JSON.parse(localStorage.getItem('fx_prefs')||'[]'),
+  avatar:localStorage.getItem('fx_avatar')||null,
+  theme:localStorage.getItem('fx_theme')||'vibrant'
+};
+function saveDB(){
+  localStorage.setItem('fx_users',JSON.stringify(DB.users));
+  localStorage.setItem('fx_moods',JSON.stringify(DB.moods));
+  localStorage.setItem('fx_journals',JSON.stringify(DB.journals));
+  localStorage.setItem('fx_music',JSON.stringify(DB.music));
+  localStorage.setItem('fx_goals',JSON.stringify(DB.goals));
+  localStorage.setItem('fx_challenges',JSON.stringify(DB.challenges));
+  localStorage.setItem('fx_prefs',JSON.stringify(DB.prefs));
+  localStorage.setItem('fx_avatar',DB.avatar||'');
+  localStorage.setItem('fx_theme',DB.theme);
+  DB.session?localStorage.setItem('fx_session',DB.session):localStorage.removeItem('fx_session');
+}
+function $(id){return document.getElementById(id)}
+function showPanel(p){
+  document.querySelectorAll('main.panel section').forEach(s=>s.classList.add('hidden'));
+  const sec=$(p); if(sec)sec.classList.remove('hidden');
+}
+function openPanel(id,el){
+  document.querySelectorAll('nav.sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active'); else document.querySelector('[data-panel="'+id+'"]').classList.add('active');
+  showPanel(id);
+  if(id==='dashboard')renderDashboard();
+  if(id==='mood')renderMoodList();
+  if(id==='journal')renderJournalList();
+  if(id==='music')renderMusicList();
+  if(id==='games')initGamesTab();
+  if(id==='customize')renderCustomize();
+  if(id==='goals')renderGoals();
+}
+
+/* ==========================================================
+   INICIALIZACIÓN
+   ========================================================== */
+function init(){
+  setInterval(()=>$('nowTime').innerText=new Date().toLocaleString(),1000);
+  $('nowTime').innerText=new Date().toLocaleString();
+  if(DB.session){
+    $('uiAlias').innerText=DB.session;
+    $('btnLogout').style.display='inline-block';
+    $('btnLogin').style.display='none';
+  }else{
+    $('uiAlias').innerText='Invitado';
+    $('btnLogout').style.display='none';
+    $('btnLogin').style.display='inline-block';
+  }
+  if(!DB.challenges.length){
+    DB.challenges=[
+      {id:1,text:'Respira 1 minuto conscientemente',done:false},
+      {id:2,text:'Escribe 3 cosas por las que te sientes agradecido/a',done:false},
+      {id:3,text:'Camina 10 minutos al aire libre',done:false},
+      {id:4,text:'Escucha una canción que te relaje',done:false},
+      {id:5,text:'Haz 5 estiramientos suaves',done:false}
+    ];
+    saveDB();
+  }
+  if(!DB.music.length){
+    DB.music.push({title:'Demo relax',url:'https://cdn.pixabay.com/download/audio/2022/02/07/audio_47c04b4a8c.mp3?filename=calm-ambient-hip-hop-9434.mp3'});
+    saveDB();
+  }
+  renderDashboard(); renderMoodList(); renderJournalList(); renderMusicList(); renderGoals(); renderCustomize();
+  clearChat();
+}
+init();
+
+/* ==========================================================
+   AUTH
+   ========================================================== */
+$('btnLogin').onclick=()=>openModal();
+$('btnProfile').onclick=()=>openPanel('customize');
+$('btnLogout').onclick=()=>{
+  if(confirm('¿Cerrar sesión?')){
+    DB.session=null; saveDB(); location.reload();
+  }
+};
+function openModal(){
+  $('modalOverlay').style.display='grid';
+  $('authAlias').value=''; $('authPass').value='';
+}
+function closeModal(){$('modalOverlay').style.display='none'}
+function register(){
+  const a=$('authAlias').value.trim(), p=$('authPass').value;
+  if(!a||!p)return alert('Alias y contraseña obligatorios');
+  if(DB.users[a])return alert('Alias ya existe');
+  DB.users[a]={pass:btoa(p),avatar:DB.avatar,prefs:DB.prefs};
+  DB.session=a; saveDB(); closeModal(); alert('Cuenta creada'); location.reload();
+}
+function login(){
+  const a=$('authAlias').value.trim(), p=$('authPass').value;
+  if(!a||!p)return alert('Alias y contraseña obligatorios');
+  if(!DB.users[a]||DB.users[a].pass!==btoa(p))return alert('Credenciales inválidas');
+  DB.session=a; saveDB(); closeModal(); alert('Bienvenido '+a); location.reload();
+}
+
+/* ==========================================================
+   DASHBOARD + CHART
+   ========================================================== */
+function renderDashboard(){
+  $('dashMood').innerText=DB.moods.length?DB.moods[DB.moods.length-1].m:'—';
+  drawMoodChart();
+  const next=DB.challenges.find(c=>!c.done)||DB.challenges[0];
+  $('dailyChallenge').innerText=next?next.text:'Sin retos activos';
+  $('challengeLog').innerHTML=DB.challenges.filter(c=>c.done).map(c=>`<div>✅ ${c.text}</div>`).join('')||'Sin retos completados';
+}
+function drawMoodChart(){
+  const canvas=$('chartMood'), ctx=canvas.getContext('2d');
+  canvas.width=canvas.clientWidth*2; canvas.height=canvas.clientHeight*2; ctx.scale(2,2);
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  const sample=DB.moods.slice(-10);
+  if(!sample.length){ctx.fillStyle='#f3f4f6'; ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight); ctx.fillStyle='#777'; ctx.fillText('Sin datos',10,20); return;}
+  const map={'😡':0,'😟':1,'😔':2,'😐':3,'🙂':4,'😄':5};
+  const vals=sample.map(s=>map[s.m.split(' ')[0]]||3);
+  const w=canvas.clientWidth, h=canvas.clientHeight, pad=20;
+  ctx.beginPath(); ctx.strokeStyle='rgba(123,92,255,.9)'; ctx.lineWidth=2;
+  vals.forEach((v,i)=>{
+    const x=pad+i*((w-2*pad)/(vals.length-1||1));
+    const y=h-pad-((v/5)*(h-2*pad));
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    ctx.fillStyle='rgba(123,92,255,.12)'; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+  ctx.stroke();
+}
+
+/* ==========================================================
+   MOOD
+   ========================================================== */
+function addMood(m){
+  DB.moods.push({m:m, t:new Date().toISOString()});
+  saveDB(); renderMoodList(); renderDashboard();
+}
+function renderMoodList(){
+  const el=$('moodList'); el.innerHTML='';
+  DB.moods.slice().reverse().forEach(it=>{
+    const div=document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px solid rgba(12,18,30,.04)';
+    div.innerHTML=`<div><strong>${it.m}</strong> <span class="muted">${new Date(it.t).toLocaleString()}</span></div>`;
+    el.appendChild(div);
+  });
+}
+
+/* ==========================================================
+   JOURNAL
+   ========================================================== */
+function saveJournal(){
+  const title=$('journalTitle').value.trim()||'Entrada';
+  const body=$('journalEditor').innerText.trim();
+  if(!body)return alert('Escribe algo');
+  DB.journals.push({t:new Date().toISOString(),title:title,content:$('journalEditor').innerHTML,author:DB.session||'Invitado'});
+  saveDB(); $('journalTitle').value=''; $('journalEditor').innerHTML=''; renderJournalList(); alert('Entrada guardada');
+}
+function renderJournalList(){
+  const el=$('journalList'); el.innerHTML='';
+  DB.journals.slice().reverse().forEach((j,idx)=>{
+    const d=document.createElement('div'); d.style.padding='8px'; d.style.borderBottom='1px solid rgba(12,18,30,.03)';
+    d.innerHTML=`<div style="font-weight:700">${j.title}</div><div class="small muted">${new Date(j.t).toLocaleString()} • ${j.author}</div>
+                 <div style="margin-top:8px"><button onclick="viewJournal(${DB.journals.length-1-idx})">Ver</button> <button onclick="delJournal(${DB.journals.length-1-idx})">Borrar</button></div>`;
+    el.appendChild(d);
+  });
+}
+function viewJournal(idx){
+  const j=DB.journals[idx]; if(!j)return;
+  openPanel('journal'); $('journalTitle').value=j.title; $('journalEditor').innerHTML=j.content;
+}
+function delJournal(idx){ if(!confirm('¿Eliminar entrada?'))return; DB.journals.splice(idx,1); saveDB(); renderJournalList(); }
+function clearJournalEditor(){$('journalTitle').value=''; $('journalEditor').innerHTML=''}
+
+/* ==========================================================
+   MUSIC
+   ========================================================== */
+function renderMusicList(){
+  const el=$('musicList'); el.innerHTML='';
+  DB.music.forEach((m,i)=>{
+    const div=document.createElement('div'); div.style.padding='6px'; div.style.borderBottom='1px solid rgba(12,18,30,.03)';
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>${m.title||('Track '+(i+1))}</strong><div class="small muted">${m.url}</div></div>
+      <div><button onclick="playMusic(${i})">▶</button> <button onclick="delMusic(${i})">✖</button></div>
+    </div>`;
+    el.appendChild(div);
+  });
+  $('player').src=DB.music[0]?.url||''; $('dashPlayer').src=DB.music[0]?.url||''; $('dashTrack').innerText=DB.music[0]?.title||'Sin reproducción';
+}
+function addMusic(){
+  const url=$('musicInput').value.trim(); if(!url)return alert('URL requerida');
+  DB.music.push({title:'Track '+(DB.music.length+1),url:url}); saveDB(); $('musicInput').value=''; renderMusicList();
+}
+function delMusic(i){ DB.music.splice(i,1); saveDB(); renderMusicList(); }
+function playMusic(i){
+  const track=DB.music[i];
+  $('player').src=track.url; $('dashPlayer').src=track.url;
+  $('player').play(); $('dashPlayer').play();
+  $('dashTrack').innerText=track.title||('Track '+(i+1));
+}
+function addQuickTrack(){
+  const url=$('quickUrl').value.trim(); if(!url)return alert('URL requerida');
+  DB.music.push({title:'Custom',url:url}); saveDB(); $('quickUrl').value=''; renderMusicList();
+}
+
+/* ==========================================================
+   GAMES
+   ========================================================== */
+function initGamesTab(){
+  initMemory(); $('reactionScore').innerText=''; $('quizArea').innerHTML=''; $('breathAnim').innerHTML='';
+}
+let breathInterval=null;
+function startBreathing(seconds){
+  const el=$('breathAnim'); el.innerHTML='';
+  const circle=document.createElement('div');
+  circle.style.width='18px'; circle.style.height='18px'; circle.style.borderRadius='50%';
+  circle.style.background='linear-gradient(90deg,var(--accentA),var(--accentC))';
+  el.appendChild(circle);
+  let t=0; if(breathInterval)clearInterval(breathInterval);
+  breathInterval=setInterval(()=>{
+    t++; const size=18+(Math.sin(t/6)+1)*32;
+    circle.style.width=size+'px'; circle.style.height=size+'px';
+    if(t>=seconds){clearInterval(breathInterval); breathInterval=null; el.innerHTML='Hecho – buen trabajo';}
+  },1000);
+}
+function initMemory(){
+  const area=$('memoryArea'); area.innerHTML='';
+  const pairs=['🍎','🍌','🍇','⭐']; const items=pairs.concat(pairs).sort(()=>Math.random()-.5);
+  let flipped=[];
+  items.forEach((it,idx)=>{
+    const b=document.createElement('button'); b.style.width='56px'; b.style.height='56px'; b.style.margin='6px'; b.style.fontSize='20px';
+    b.innerText='❓'; b.dataset.val=it; b.dataset.locked='';
+    b.onclick=()=>{
+      if(b.dataset.locked||b.innerText!=='❓')return;
+      b.innerText=b.dataset.val; flipped.push(b);
+      if(flipped.length===2){
+        if(flipped[0].dataset.val===flipped[1].dataset.val){flipped.forEach(x=>x.dataset.locked=1); flipped=[];}
+        else{setTimeout(()=>{flipped.forEach(x=>x.innerText='❓'); flipped=[];},700)}
+      }
+    };
+    area.appendChild(b);
+  });
+}
+let reactionTimeout=null, reactionStart=0;
+function startReaction(){
+  const area=$('reactionArea'); area.innerHTML=''; $('reactionScore').innerText='';
+  const box=document.createElement('div'); box.style.height='40px'; box.style.borderRadius='8px'; box.style.background='#eee';
+  box.style.display='grid'; box.style.placeItems='center'; box.style.cursor='pointer'; box.innerText='Espera…'; area.appendChild(box);
+  const wait=1000+Math.random()*3500;
+  reactionTimeout=setTimeout(()=>{
+    box.style.background='linear-gradient(90deg,var(--accentA),var(--accentC))'; box.style.color='white'; box.innerText='¡Pulsa!';
+    reactionStart=performance.now();
+    box.onclick=()=>{ const score=performance.now()-reactionStart; $('reactionScore').innerText='Tu tiempo: '+Math.round(score)+' ms'; clearTimeout(reactionTimeout); box.onclick=null; };
+  },wait);
+}
+const QUIZ=[
+  {q:'¿Qué ayuda a reducir la ansiedad a corto plazo?',a:['Respiración consciente','Ignorarla','Aislación social'],correct:0},
+  {q:'¿Cuánto tiempo basta para un micro-hábito diario?',a:['1-5 min','1 h','3 h'],correct:0}
+];
+function startQuiz(){
+  const area=$('quizArea'); area.innerHTML=''; let idx=0, score=0;
+  function show(){
+    if(idx>=QUIZ.length){area.innerHTML='<div>Finalizado • Puntuación: '+score+'/'+QUIZ.length+'</div>'; return;}
+    const qa=QUIZ[idx]; area.innerHTML='<div style="font-weight:700">'+qa.q+'</div>';
+    qa.a.forEach((o,i)=>{
+      const btn=document.createElement('button'); btn.style.display='block'; btn.style.marginTop='8px'; btn.innerText=o;
+      btn.onclick=()=>{ if(i===qa.correct)score++; idx++; show(); };
+      area.appendChild(btn);
+    });
+  }
+  show();
+}
+
+/* ==========================================================
+   GOALS
+   ========================================================== */
+function addGoal(){
+  const t=$('goalInput').value.trim(); if(!t)return alert('Escribe una meta');
+  DB.goals.push({text:t,done:false}); saveDB(); $('goalInput').value=''; renderGoals();
+}
+function renderGoals(){
+  const el=$('goalsList'); el.innerHTML='';
+  DB.goals.forEach((g,i)=>{
+    const d=document.createElement('div'); d.className='card'; d.style.display='flex'; d.style.justifyContent='space-between'; d.style.alignItems='center'; d.style.marginBottom='6px';
+    d.innerHTML=`<div><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})"> <strong>${g.text}</strong></div><div><button onclick="delGoal(${i})">Borrar</button></div>`;
+    el.appendChild(d);
+  });
+}
+function toggleGoal(i){ DB.goals[i].done=!DB.goals[i].done; saveDB(); renderGoals(); }
+function delGoal(i){ if(!confirm('¿Eliminar meta?'))return; DB.goals.splice(i,1); saveDB(); renderGoals(); }
+
+/* ==========================================================
+   DAILY CHALLENGE
+   ========================================================== */
+function newChallenge(){
+  const pending=DB.challenges.filter(c=>!c.done);
+  if(!pending.length){ DB.challenges.forEach(c=>c.done=false); saveDB(); renderDashboard(); return alert('Se reactivaron retos'); }
+  const pick=pending[Math.floor(Math.random()*pending.length)];
+  $('dailyChallenge').innerText=pick.text;
+}
+function completeChallenge(){
+  const text=$('dailyChallenge').innerText;
+  const obj=DB.challenges.find(c=>c.text===text);
+  if(obj&&!obj.done){ obj.done=true; saveDB(); renderDashboard(); alert('Reto marcado como completado 🎉'); }
+  else alert('No se encontró el reto o ya fue completado');
+}
+
+/* ==========================================================
+   CHAT
+   ========================================================== */
+function appendChat(who,text){
+  const box=$('chatBox');
+  const d=document.createElement('div'); d.className='msg '+(who==='me'?'me':'');
+  const b=document.createElement('div'); b.className='bubble '+(who==='ai'?'ai':'');
+  b.innerText=text; d.appendChild(b); box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+function sendChat(){
+  const val=$('chatInput').value.trim(); if(!val)return;
+  appendChat('me',val); $('chatInput').value='';
+  const ctx=[]; const t=val.toLowerCase();
+  if(t.includes('estres')||t.includes('ansiedad'))ctx.push('ansiedad');
+  if(t.includes('triste')||t.includes('mal'))ctx.push('tristeza');
+  if(t.includes('feliz')||t.includes('bien'))ctx.push('positivo');
+  $('chatContext').innerText=ctx.length?ctx.join(', '):'general';
+  setTimeout(()=>{
+    let reply='Gracias por compartirlo. ¿Quieres que te proponga una actividad?';
+    if(ctx.includes('ansiedad'))reply='Detecto ansiedad. ¿Te apetece una respiración guiada? Pulsa “Respirar”.';
+    if(ctx.includes('tristeza'))reply='Siento que estés así. ¿Vamos al journal para que lo desahogues?';
+    if(ctx.includes('positivo'))reply='¡Me alegra! ¿Qué tal si celebramos con un micro-reto?';
+    appendChat('ai',reply);
+  },700);
+}
+function clearChat(){$('chatBox').innerHTML=''; appendChat('ai','Hola – soy FeelX. Pregúntame lo que sea.');}
+
+/* ==========================================================
+   CUSTOMIZE
+   ========================================================== */
+const avatars=['🙂','🦋','🌿','⭐','🌙','🔥'];
+function renderCustomize(){
+  const el=$('avatarList'); el.innerHTML='';
+  avatars.forEach(a=>{
+    const d=document.createElement('div'); d.className='avatar'; d.innerText=a;
+    if(DB.avatar===a)d.classList.add('active');
+    d.onclick=()=>{ DB.avatar=a; saveDB(); renderCustomize(); alert('Avatar guardado: '+a); };
+    el.appendChild(d);
+  });
+  renderPrefs();
+}
+const PREFS=['Fútbol','Música','Lectura','Cine','Naturaleza','Arte','Gaming'];
+function renderPrefs(){
+  const el=$('prefList'); el.innerHTML='';
+  PREFS.forEach(p=>{
+    const b=document.createElement('button'); b.className='btn-ghost'; b.style.marginTop='6px'; b.innerText=p;
+    if(DB.prefs.includes(p)){ b.style.background='linear-gradient(90deg,var(--accentA),var(--accentC))'; b.style.color='white'; }
+    b.onclick=()=>{ if(DB.prefs.includes(p))DB.prefs=DB.prefs.filter(x=>x!==p); else DB.prefs.push(p); saveDB(); renderPrefs(); };
+    el.appendChild(b);
+  });
+}
+function setTheme(name){
+  DB.theme=name; saveDB();
+  const themes={
+    vibrant:{A:'#7b5cff',B:'#ff6f61',C:'#00c2ff'},
+    sun:{A:'#ffd166',B:'#ff6f61',C:'#ff8fab'},
+    ocean:{A:'#00c2ff',B:'#7b5cff',C:'#00ffc8'},
+    mint:{A:'#a1ffce',B:'#faffd1',C:'#7be0c5'}
+  };
+  const t=themes[name]||themes.vibrant;
+  document.documentElement.style.setProperty('--accentA',t.A);
+  document.documentElement.style.setProperty('--accentB',t.B);
+  document.documentElement.style.setProperty('--accentC',t.C);
+  alert('Tema '+name+' aplicado');
+}
+
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='feelx-respaldo.json'; a.click();
+  URL.revokeObjectURL(url); alert('Respaldo descargado');
+}
+function importData(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const fr=new FileReader(); fr.onload=()=>{
+      try{
+        const data=JSON.parse(fr.result);
+        Object.keys(data).forEach(k=>{ if(k in DB)DB[k]=data[k]; });
+        saveDB(); renderAllQuick(); alert('Datos restaurados');
+      }catch(err){ alert('Archivo inválido'); }
+    }; fr.readAsText(f);
+  }; inp.click();
+}
+function clearAll(){
+  if(!confirm('¿Borrar TODA la información local?'))return;
+  localStorage.clear(); location.reload();
+}
+function toggleDark(){ document.body.classList.toggle('dark'); }
+$('darkToggle').onclick=toggleDark;
+
+/* ==========================================================
+   HELPERS FINALES
+   ========================================================== */
+function renderAllQuick(){
+  renderDashboard(); renderMoodList(); renderJournalList(); renderMusicList(); renderGoals(); renderCustomize();
+}
+</script>
+</body>
+</html>
